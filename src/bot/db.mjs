@@ -102,22 +102,21 @@ async function getRowsByDateRange(startTimestamp, endTimestamp) {
     return new Promise((resolve, reject) => {
         db.all(sql, [startTimestamp, endTimestamp], (err, rows) => {
             if (err) {
-                reject(err);
-            } else {
-                // Group rows by name
-                const groupedData = {};
-                rows.forEach(row => {
-                    if (!groupedData[row.name]) {
-                        groupedData[row.name] = { lineString: [] };
-                    }
-                    groupedData[row.name].lineString.push([
-                        Number(row.longitude.toFixed(4)),
-                        Number(row.latitude.toFixed(4)),
-                        row.elevation || -1
-                    ]);
-                });
-                resolve(groupedData);
+                return reject(err);
             }
+            // Group rows by name
+            const groupedData = {};
+            rows.forEach(row => {
+                if (!groupedData[row.name]) {
+                    groupedData[row.name] = { lineString: [] };
+                }
+                groupedData[row.name].lineString.push([
+                    Number(row.longitude.toFixed(4)),
+                    Number(row.latitude.toFixed(4)),
+                    row.elevation || -1
+                ]);
+            });
+            resolve(groupedData);
         });
     });
 }
@@ -137,10 +136,9 @@ async function getAvailableDateRange() {
     return new Promise((resolve, reject) => {
         db.get(sql, (err, row) => {
             if (err) {
-                reject(err);
-            } else {
-                resolve({ firstDate: row.firstDate, lastDate: row.lastDate });
+                return reject(err);
             }
+            resolve({ firstDate: row.firstDate, lastDate: row.lastDate });
         });
     });
 }
@@ -194,10 +192,9 @@ async function getAircraftsByDateRange(startTimestamp, endTimestamp) {
     return new Promise((resolve, reject) => {
         db.all(sql, [startTimestamp, endTimestamp], (err, rows) => {
             if (err) {
-                reject(err);
-            } else {
-                resolve(rows);
+                return reject(err);
             }
+            resolve(rows);
         });
     });
 }

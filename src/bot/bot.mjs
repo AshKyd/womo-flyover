@@ -138,7 +138,14 @@ export async function track() {
   console.log(new Date().toISOString(), "tracking...");
   const flights = await fetch(
     `https://opendata.adsb.fi/api/v2/lat/-27.4495399/lon/153.0486157/dist/${process.env.DISTANCE || 15}`
-  ).then((res) => res.json());
+  ).then((res) => res.json()).catch(e => {
+    console.error('adsb error', e.message);
+    return null;
+  });
+
+  if (flights === null) {
+    return;
+  }
   accumulateFlights(flights.aircraft);
   fs.writeFileSync(
     "flights.geo.json",
