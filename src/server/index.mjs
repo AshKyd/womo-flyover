@@ -1,7 +1,12 @@
 import express from "express";
 import morgan from "morgan";
 import cors from "cors";
-import { getRowsByDateRange, getAvailableDateRange, getAircraftsByDateRange } from "../bot/db.mjs";
+import polyline from "@mapbox/polyline";
+import {
+  getRowsByDateRange,
+  getAvailableDateRange,
+  getAircraftsByDateRange,
+} from "../bot/db.mjs";
 const app = express();
 
 app.use(morgan("combined"));
@@ -31,8 +36,8 @@ app.get("/go/:code", (req, res) => {
 });
 
 app.get("/tracks", cors(), async (req, res) => {
-  const start = '2024';
-  const end = '2030';
+  const start = "2024";
+  const end = "2030";
   const tracks = await getRowsByDateRange(start, end);
   const aircrafts = await getAircraftsByDateRange(start, end);
   res.json({ tracks, aircrafts });
@@ -48,7 +53,26 @@ app.get("/tracks/:date", cors(), async (req, res) => {
   const end = `${date}T23:59:59`;
   const tracks = await getRowsByDateRange(start, end);
   const aircrafts = await getAircraftsByDateRange(start, end);
+
   res.json({ tracks, aircrafts });
+});
+app.get("/v2/tracks/:date", cors(), async (req, res) => {
+  const date = req.params.date;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    res.status(400).json({ error: "Invalid date format. Use yyyy-mm-dd." });
+    return;
+  }
+  const start = `${date}T00:00:00`;
+  const end = `${date}T23:59:59`;
+  const tracks = await getRowsByDateRange(start, end);
+  Object.values(tracks).forEach((track) => {
+    if (track.lineString) {
+      track.lineString = polyline.encode(track.lineString);
+    }
+  });
+  const aircrafts = await getAircraftsByDateRange(start, end);
+
+  res.json({ polylineTracks: tracks, aircrafts });
 });
 
 app.get("/index", cors(), async (req, res) => {

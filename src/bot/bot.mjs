@@ -135,10 +135,21 @@ async function correlateFlightRadar(flight) {
 }
 
 export async function track() {
+  if (process.env.TRACK_ADSB === 'false') {
+    console.log('not tracking new data');
+    return;
+  }
   console.log(new Date().toISOString(), "tracking...");
   const flights = await fetch(
     `https://opendata.adsb.fi/api/v2/lat/-27.4495399/lon/153.0486157/dist/${process.env.DISTANCE || 15}`
-  ).then((res) => res.json()).catch(e => {
+  ).then(async (res) => {
+    if (!res.ok) {
+      const errorText = await res.text();
+      console.error(`adsb.fi error: ${res.status} ${res.statusText}`, errorText);
+      return null;
+    }
+    return res.json();
+  }).catch(e => {
     console.error('adsb error', e.message);
     return null;
   });

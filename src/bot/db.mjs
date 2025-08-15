@@ -113,7 +113,7 @@ async function getRowsByDateRange(startTimestamp, endTimestamp) {
                 groupedData[row.name].lineString.push([
                     Number(row.longitude.toFixed(4)),
                     Number(row.latitude.toFixed(4)),
-                    row.elevation || -1
+                    row.elevation ?? -1
                 ]);
             });
             resolve(groupedData);
