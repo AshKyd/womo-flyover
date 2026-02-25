@@ -11,6 +11,7 @@ services:
       - DB_PATH=/app/data/flights.sqlite
       - DISTANCE=${DISTANCE:-15}
       - TRACK_ADSB=${TRACK_ADSB:-true}
+      - BASEURL=https://womo-flight-tracker.kyd.au
     volumes:
       - ./data:/app/data
     networks:

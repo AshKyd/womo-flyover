@@ -22,6 +22,7 @@ COPY --from=builder /app/build ./build
 
 ENV NODE_ENV=production
 ENV PORT=3000
+ENV BASEURL=https://womo-flight-tracker.kyd.au
 
 # Metadata
 EXPOSE 3000
