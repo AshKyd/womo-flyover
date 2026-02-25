@@ -1,0 +1,29 @@
+FROM node:20-slim AS builder
+
+WORKDIR /app
+
+
+COPY package*.json ./
+RUN npm ci
+
+COPY . .
+RUN npm run build
+
+# Remove development dependencies
+RUN npm prune --production
+
+FROM node:20-slim AS runner
+
+WORKDIR /app
+
+COPY --from=builder /app/package.json ./
+COPY --from=builder /app/node_modules ./node_modules
+COPY --from=builder /app/build ./build
+
+ENV NODE_ENV=production
+ENV PORT=3000
+
+# Metadata
+EXPOSE 3000
+
+CMD ["node", "build"]

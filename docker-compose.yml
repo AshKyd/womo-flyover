@@ -1,0 +1,31 @@
+services:
+  app:
+    build: .
+    container_name: womo-flight-tracker.kyd.au
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - ACCESS_TOKEN=${ACCESS_TOKEN}
+      - MASTODON_SERVER=${MASTODON_SERVER}
+      - DB_PATH=/app/data/flights.sqlite
+      - DISTANCE=${DISTANCE:-15}
+      - TRACK_ADSB=${TRACK_ADSB:-true}
+    volumes:
+      - ./data:/app/data
+    networks:
+      - traefik_default
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.http.routers.womo-flight-tracker.rule=Host(`womo-flight-tracker.kyd.au`)'
+      - 'traefik.http.routers.womo-flight-tracker.entrypoints=websecure'
+      - 'traefik.http.routers.womo-flight-tracker.tls.certresolver=le'
+      - 'traefik.http.services.womo-flight-tracker.loadbalancer.server.port=3000'
+      - 'traefik.docker.network=traefik_default'
+      # Middleware for compression (gzip/zstd support depends on Traefik version)
+      - 'traefik.http.routers.womo-flight-tracker.middlewares=womo-compress'
+      - 'traefik.http.middlewares.womo-compress.compress=true'
+
+networks:
+  traefik_default:
+    external: true
