@@ -1,30 +1,42 @@
-# ✈️ WOMO Flyover
+# sv
 
-A Node.js application that tracks aircraft flying over South Brisbane (West of Montague/WOMO) and posts updates to Mastodon. The application monitors aircraft using ADS-B data from [adsb.fi](https://opendata.adsb.fi) and correlates it with FlightRadar24 data to provide detailed information about passing aircraft.
+Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
 
-## Installation
+## Creating a project
 
-1. Clone the repository:
-2. Install dependencies: `npm i`
-3. Create a `.env` file based on `.env-example` or specify environment variables on the command line.
+If you're seeing this, you've probably already done this step. Congrats!
 
-## Configuration
-
-Edit the `.env` file with your credentials:
-
-- `ACCESS_TOKEN`: Your Mastodon bot API access token
-- `MASTODON_SERVER`: Your Mastodon instance URL (e.g., "https://bne.social")
-
-## Operation
-
-The application runs continuously, checking for aircraft every 30 seconds. When an aircraft is detected within the defined bounding box, it will:
-
-1. Correlate the aircraft with FlightRadar24 data
-2. Generate a message with flight details (airline, aircraft type, flight number, origin, and destination)
-3. Post the update to Mastodon
-4. Generate GeoJSON data for visualization (not used)
-
-To start the application:
-```bash
-node index.mjs
+```sh
+# create a new project
+npx sv create my-app
 ```
+
+To recreate this project with the same configuration:
+
+```sh
+# recreate this project
+npx sv create --template minimal --types ts --add prettier eslint --install npm womo-flyover
+```
+
+## Developing
+
+Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
+
+```sh
+npm run dev
+
+# or start the server and open the app in a new browser tab
+npm run dev -- --open
+```
+
+## Building
+
+To create a production version of your app:
+
+```sh
+npm run build
+```
+
+You can preview the production build with `npm run preview`.
+
+> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
